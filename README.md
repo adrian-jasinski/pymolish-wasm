@@ -42,6 +42,24 @@ opens the page in headless Chrome (software WebGL) and checks that it
 starts without errors, draws the structure, rotates on a drag and picks
 an atom on a click. `CHROME` names another Chrome binary.
 
+To check the published page, run:
+
+```sh
+BASE_URL=https://adrian-jasinski.github.io/pymolish-wasm/ npm test
+```
+
+## Publish
+
+GitHub Pages deploys on a push to `main`, or a manual run of the
+**GitHub Pages** workflow. It downloads the wheel named in `app.js` from
+the matching pymolish-studio release, verifies its published SHA-256,
+runs `npm test`, then deploys the static page and wheel. A failed check
+keeps the previous deployment in place. Publish the core release before
+updating the page's wheel version.
+
+In the repository's **Settings > Pages**, the source is **GitHub Actions**.
+Only `index.html`, `app.js`, `LICENSE` and the wheel are published.
+
 ## Limits
 
 No threads in the browser: surfaces and ray tracing use one core. Volumes

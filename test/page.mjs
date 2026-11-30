@@ -32,7 +32,7 @@ const check = (ok, what) => (ok ? console.log("ok:", what) : failures.push(what)
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 800, height: 600 });
-  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  await page.goto(process.env.BASE_URL ?? `http://127.0.0.1:${server.address().port}/`);
   await page.waitForFunction(
     () => /Ready in|no WebGL 2/.test(document.getElementById("log").textContent),
     { timeout: 180000 },

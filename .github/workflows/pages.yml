@@ -1,0 +1,77 @@
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Read the pinned wheel
+        id: wheel
+        run: |
+          node --input-type=module <<'JS' >> "$GITHUB_OUTPUT"
+          import { readFileSync } from "node:fs";
+          const match = readFileSync("app.js", "utf8").match(/^const WHEEL = "wheels\/(pymolish-([\d.]+)-[^"/]+\.whl)";$/m);
+          if (!match) throw new Error("app.js must name a released wheel in wheels/");
+          console.log(`name=${match[1]}`);
+          console.log(`tag=v${match[2]}`);
+          JS
+
+      - name: Download and verify the released wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WHEEL: ${{ steps.wheel.outputs.name }}
+          TAG: ${{ steps.wheel.outputs.tag }}
+        run: |
+          gh release download "$TAG" --repo adrian-jasinski/pymolish-studio \
+            --pattern "$WHEEL" --pattern SHA256SUMS --dir wheels
+          cd wheels
+          sha256sum --check --ignore-missing SHA256SUMS
+
+      - name: Test in Chrome
+        run: |
+          npm ci
+          npm test
+
+      - name: Prepare the static files
+        env:
+          WHEEL: ${{ steps.wheel.outputs.name }}
+        run: |
+          mkdir -p _site/wheels
+          cp index.html app.js LICENSE _site/
+          cp "wheels/$WHEEL" _site/wheels/
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
