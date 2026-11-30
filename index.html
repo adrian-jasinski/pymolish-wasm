@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pymolish</title>
+<style>
+  :root { color-scheme: dark; --bg: #000; --fg: #ddd; --dim: #888; --line: #333; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+    font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+  body { display: flex; flex-direction: column; }
+  #view { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; }
+  #log { margin: 0; padding: 4px 8px; height: 6.5em; overflow-y: auto;
+    border-top: 1px solid var(--line); white-space: pre-wrap; color: var(--dim); }
+  #cmd { display: flex; border-top: 1px solid var(--line); }
+  #cmd label { padding: 4px 0 4px 8px; color: var(--dim); }
+  #cmd input { flex: 1; border: 0; outline: 0; background: var(--bg); color: var(--fg);
+    font: inherit; padding: 4px 8px; }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="3D view: drag to rotate, wheel to zoom"></canvas>
+<pre id="log" aria-live="polite">Loading Python and pymolish…</pre>
+<form id="cmd"><label for="line">PyMOL&gt;</label><input id="line" autocomplete="off" spellcheck="false" disabled></form>
+<script type="module" src="app.js"></script>
+</body>
+</html>

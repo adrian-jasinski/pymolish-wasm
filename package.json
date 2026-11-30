@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/page.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "25.19.0"
+  }
+}
