@@ -68,6 +68,13 @@ try {
   await page.mouse.click(400, 250);
   await new Promise((r) => setTimeout(r, 1000));
   check(/You clicked/.test(await log()), "a click picks an atom");
+
+  for (const rep of ["spheres", "surface"]) {
+    await page.evaluate((rep) => window.pymolish.cmd.show_as(rep), rep);
+    const s = await covered();
+    check(s > 0.05, `draws ${rep} (${(100 * s).toFixed(0)} % of the view)`);
+  }
+  check(!/Error/.test(await log()), "no errors after all that");
 } finally {
   await browser.close();
   server.close();

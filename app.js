@@ -1,6 +1,6 @@
 // pymolish in the browser: Pyodide runs the pymolish wheel, WebGL 2 draws its view.
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
-const WHEEL = "wheels/pymolish-4.98.1-cp314-cp314-pyemscripten_2026_0_wasm32.whl";
+const WHEEL = "wheels/pymolish-4.98.2-cp314-cp314-pyemscripten_2026_0_wasm32.whl";
 
 const canvas = document.getElementById("view");
 const logEl = document.getElementById("log");
@@ -26,7 +26,8 @@ if (!context) {
 GL.makeContextCurrent(context);
 
 py.runPython(`
-import pymol2
+import pymol, pymol2
+pymol.invocation.options.internal_feedback = 0  # the page has its own log
 _p = pymol2.SingletonPyMOL()
 _p.start()
 cmd = _p.cmd
