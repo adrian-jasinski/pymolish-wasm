@@ -54,7 +54,7 @@ jobs:
           WHEEL: ${{ steps.wheel.outputs.name }}
         run: |
           mkdir -p _site/wheels
-          cp index.html app.js LICENSE _site/
+          cp index.html app.js ui.py LICENSE _site/
           cp "wheels/$WHEEL" _site/wheels/
 
       - uses: actions/upload-pages-artifact@v4

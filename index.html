@@ -5,21 +5,117 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pymolish</title>
 <style>
-  :root { color-scheme: dark; --bg: #000; --fg: #ddd; --dim: #888; --line: #333; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
-    font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; }
-  body { display: flex; flex-direction: column; }
-  #view { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; }
-  #log { margin: 0; padding: 4px 8px; height: 6.5em; overflow-y: auto;
-    border-top: 1px solid var(--line); white-space: pre-wrap; color: var(--dim); }
-  #cmd { display: flex; border-top: 1px solid var(--line); }
-  #cmd label { padding: 4px 0 4px 8px; color: var(--dim); }
-  #cmd input { flex: 1; border: 0; outline: 0; background: var(--bg); color: var(--fg);
-    font: inherit; padding: 4px 8px; }
+  /* the dark theme of the desktop window (pmg_qt/theme.py, pymol.sty) */
+  :root { color-scheme: dark; --window: #353535; --base: #232323; --fg: #dcdcdc;
+    --dim: #8c8c8c; --line: #4a4a4a; --accent: #1e4fb8; --link: #5aa0f0;
+    --mono: ui-monospace, Menlo, Consolas, monospace; }
+  html, body { margin: 0; height: 100%; background: var(--window); color: var(--fg);
+    font: 14px/1.4 Inter, "Segoe UI", system-ui, sans-serif; }
+  body { display: grid; grid-template: auto 1fr auto auto / 1fr 290px; }
+  button, input, select { font: inherit; color: inherit; }
+  button, select { background: none; border: 1px solid transparent; border-radius: 6px;
+    padding: 4px 8px; cursor: pointer; }
+  button:hover, select:hover { background: #fff2; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+  input { background: var(--base); border: 1px solid var(--line); border-radius: 6px;
+    padding: 4px 8px; }
+
+  #bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center;
+    gap: 2px 4px; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+  #bar form { display: flex; gap: 2px; }
+  #bar hr { align-self: stretch; margin: 2px 4px; border: 0; border-left: 1px solid var(--line); }
+  #bar select { color: var(--link); font-weight: 600; }
+  #bar option { color: var(--fg); background: var(--window); }
+  .chip { border-color: var(--line); font-weight: 600; min-width: 2em; }
+  [aria-haspopup]::after { content: " ▾"; color: var(--dim); }
+
+  #view { min-width: 0; min-height: 0; width: 100%; height: 100%; display: block;
+    background: #000; touch-action: none; }
+  #panel { display: flex; flex-direction: column; min-height: 0; padding: 6px;
+    gap: 6px; border-left: 1px solid var(--line); }
+  #panel h2 { margin: 0; font: inherit; }
+  #objects { flex: 1; margin: 0; padding: 4px; overflow-y: auto; list-style: none;
+    background: var(--base); border-radius: 6px; }
+  #objects li { display: flex; align-items: center; gap: 3px;
+    padding-left: calc(var(--depth) * 14px); }
+  #objects li[hidden] { display: none; }
+  #objects .name { flex: 1; min-width: 0; text-align: left; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; }
+  #objects .name::before { content: ""; display: inline-block; width: 10px; height: 10px;
+    margin-right: 10px; border-radius: 50%; background: #3ddc5a; }
+  #objects .off .name { color: var(--dim); }
+  #objects .off .name::before { background: none; box-shadow: inset 0 0 0 1.5px var(--dim); }
+  /* the letters A, S, H, L, C as chips; dimmed on a hidden row */
+  #objects [data-menu], #objects li > span { width: 24px; height: 24px; padding: 0;
+    flex: none; border-radius: 4px; color: #fff; font-weight: 700; }
+  #objects .off:not(:hover, :focus-within) [data-menu] { opacity: .4; }
+  #objects [data-menu="0"] { background: #1e4fb8; } #objects [data-menu="1"] { background: #2a73d9; }
+  #objects [data-menu="2"] { background: #3f93e6; } #objects [data-menu="3"] { background: #8e5bd6; }
+  #objects [data-menu="4"] { background: #4caf50; }
+  #objects [data-menu]:hover { filter: brightness(1.25); }
+
+  #log { grid-column: 1 / -1; margin: 0; padding: 4px 8px; height: 7.5em; overflow-y: auto;
+    border-top: 1px solid var(--line); background: var(--base); white-space: pre-wrap;
+    font: 13px/1.4 var(--mono); }
+  #cmd { grid-column: 1 / -1; display: flex; align-items: center;
+    border-top: 1px solid var(--line); }
+  #cmd label { padding: 4px 0 4px 8px; font-family: var(--mono); }
+  #cmd input { flex: 1; margin: 3px 4px; font: 13px/1.4 var(--mono); }
+
+  .menu { position: fixed; inset: auto; margin: 0; padding: 6px; max-height: calc(100vh - 16px);
+    overflow-y: auto; box-sizing: border-box; background: var(--window); color: var(--fg);
+    border: 1px solid #80808073; border-radius: 10px; box-shadow: 0 6px 24px #0008; }
+  .menu button { display: block; width: 100%; padding: 5px 28px 5px 12px; text-align: left;
+    white-space: nowrap; }
+  .menu button:hover, .menu button:focus-visible, .menu button[aria-expanded="true"] {
+    background: var(--accent); color: #fff; outline: 0; }
+  .menu button[aria-haspopup]::after { content: "▸"; float: right; margin-right: -18px; color: inherit; }
+  .menu .swatch::before { content: ""; display: inline-block; width: 11px; height: 11px;
+    margin-right: 8px; background: var(--swatch); }
+  .menu .title { padding: 4px 12px 4px 8px; color: var(--dim); font-size: 12px; }
+  .menu hr { margin: 5px 4px; border: 0; border-top: 1px solid #80808059; }
+
+  @media (max-width: 700px) {
+    body { grid-template: auto 1fr 30vh auto auto / 1fr; }
+    #panel { border-left: 0; border-top: 1px solid var(--line); }
+    #log { height: 4.5em; }
+  }
 </style>
 </head>
 <body>
+<header id="bar" role="toolbar" aria-label="Actions">
+  <button data-do="open" title="Open files from this computer">Open</button>
+  <input id="files" type="file" multiple hidden>
+  <form id="get" title="Get an entry from the Protein Data Bank">
+    <input id="pdbid" size="6" maxlength="4" pattern="\w{4}" required placeholder="PDB ID" aria-label="PDB ID">
+    <button>Get</button>
+  </form>
+  <button data-do="save" aria-haspopup="menu" title="Save to the browser's downloads">Save</button>
+  <hr>
+  <select id="selecting" title="What a click in the view selects" aria-label="What a click selects">
+    <option value="0">Atoms<option value="1">Residues<option value="2">Chains<option value="3">Segments
+    <option value="4">Objects<option value="5">Molecules<option value="6">C-alphas
+  </select>
+  <button class="chip" data-select="polymer.protein" data-what="protein" title="Select the protein (Shift adds, Ctrl takes away)">P</button>
+  <button class="chip" data-select="organic" data-what="ligands" title="Select the ligands (Shift adds, Ctrl takes away)">L</button>
+  <button class="chip" data-select="solvent" data-what="water" title="Select the water (Shift adds, Ctrl takes away)">S</button>
+  <button class="chip" data-select="all" data-what="atoms" title="Select everything (Shift adds, Ctrl takes away)">All</button>
+  <button class="chip" data-do="none" title="Select nothing">None</button>
+  <hr>
+  <button data-do="undo" title="Take back a row of the Presets menu">Undo</button>
+  <button data-do="redo">Redo</button>
+  <hr>
+  <button data-do="zoom" title="Fit the view to what is shown">Zoom</button>
+  <button data-do="orient" title="Turn what is shown to its long axis">Orient</button>
+  <button data-do="rock" title="Rock the view, or stop">Rock</button>
+  <button data-do="presets" aria-haspopup="menu" title="Ready-made looks">Presets</button>
+</header>
 <canvas id="view" aria-label="3D view: drag to rotate, wheel to zoom"></canvas>
+<aside id="panel" aria-labelledby="panel-title">
+  <h2 id="panel-title">Objects</h2>
+  <input id="filter" type="search" placeholder="Filter by name" aria-label="Filter objects by name">
+  <ul id="objects" aria-label="Objects and selections"></ul>
+</aside>
 <pre id="log" aria-live="polite">Loading Python and pymolish…</pre>
 <form id="cmd"><label for="line">PyMOL&gt;</label><input id="line" autocomplete="off" spellcheck="false" disabled></form>
 <script type="module" src="app.js"></script>

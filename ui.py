@@ -1,0 +1,175 @@
+"""The page's side in Python: what the panels show, as JSON for app.js.
+
+The rules are those of the desktop window (pmg_qt/object_panel.py and
+action_toolbar.py in pymolish-studio); the menus are pymol.menu itself.
+"""
+
+import json
+import re
+
+from pymol import _cmd
+from pymol import menu as menus
+
+cmd = None  # set by app.js
+
+# pymol.menu function per row type for the buttons A, S, H, L, C.
+# ponytail: a copy of MENUS in pmg_qt/object_panel.py, which imports Qt and
+# cannot be imported here. Import it once a wheel has it in a module without Qt.
+_MOL = ("mol_show", "mol_hide", "mol_labels", "mol_color")
+_SIMPLE = ("simple_action", "cgo_show", "cgo_hide", None, "general_color")
+MENUS = {
+    "all": ("all_action",) + _MOL,
+    "selection": ("sele_action",) + _MOL,
+    "object:molecule": ("mol_action",) + _MOL,
+    "object:group": ("group_action",) + _MOL,
+    "object:map": ("map_action", "map_show", "map_hide", None, "general_color"),
+    "object:mesh": ("mesh_action", "mesh_show", "mesh_hide", None, "mesh_color"),
+    "object:surface": ("surface_action", "surface_show", "surface_hide", None, "mesh_color"),
+    "object:slice": ("slice_action", "slice_show", "slice_hide", None, "slice_color"),
+    "object:measurement": ("simple_action", "measurement_show", "measurement_hide", None, "measurement_color"),
+    "object:cgo": _SIMPLE,
+    "object:alignment": _SIMPLE,
+    "object:volume": ("simple_action", "volume_show", "volume_hide", None, "vol_color"),
+    "object:ramp": ("ramp_action", None, None, None, "ramp_color"),
+    "object:": ("simple_action", None, None, None, None),
+}
+
+_lazy = []  # submenus that are functions, filled when opened
+
+
+def rows():
+    """The Objects panel: [name, kind, enabled, depth, buttons] in panel
+    order, "all" first; buttons is one 0 or 1 per A, S, H, L, C."""
+    enabled = set(cmd.get_names("public", enabled_only=1))
+    parent = {}
+    for group in cmd.get_names("public_group_objects"):
+        with cmd.lockcm:
+            members = _cmd.get_group_members(cmd._COb, group)
+        for member in members.split():
+            parent[member] = group
+
+    names = cmd.get_names("public")
+    members = {}
+    for name in names:
+        members.setdefault(parent.get(name, ""), []).append(name)
+    out = [["all", "all", bool(enabled), 0, [1] * 5]]
+
+    def walk(group, depth):  # the members of a group come right after it
+        for name in members.get(group, ()):
+            kind = cmd.get_type(name)
+            buttons = [int(bool(f)) for f in MENUS.get(kind, MENUS["object:"])]
+            out.append([name, kind, name in enabled, depth, buttons])
+            walk(name, depth + 1)
+
+    walk("", 0)
+    return json.dumps(out)
+
+
+def _menu(entries):
+    """pymol.menu rows [kind, label, command] as dictionaries: None for a
+    separator; "title" for a caption; "run" a command; "sub" the rows of a
+    submenu, or a number for submenu() when it is a function."""
+    out = []
+    for entry in entries:
+        kind, label = entry[0], entry[1]
+        if kind == 0:
+            out.append(None)
+            continue
+        # labels carry \RGB color markup, one digit per channel
+        row = {"text": re.sub(r"\\(\d{3}|---)", "", label).strip()}
+        color = re.search(r"\\(\d)(\d)(\d)", label)
+        if color:
+            row["color"] = "#%02x%02x%02x" % tuple(int(c) * 255 // 9 for c in color.groups())
+        command = entry[2] if len(entry) > 2 else ""
+        if kind == 2:
+            row["title"] = True
+        elif isinstance(command, str):
+            row["run"] = command
+        else:
+            if callable(command):
+                _lazy.append(command)
+                row["sub"] = len(_lazy) - 1
+            else:
+                row["sub"] = _menu(command)
+            if len(entry) > 3:  # a click on the row itself
+                row["run"] = entry[3]
+        out.append(row)
+    return out
+
+
+def menu(name, kind, button):
+    """The menu behind button 0 to 4 (A, S, H, L, C) of a row."""
+    del _lazy[:]
+    function = MENUS.get(kind, MENUS["object:"])[button]
+    if kind == "object:surface" and button == 4:
+        entries = menus.mesh_color(cmd, name, "surface")
+    else:
+        entries = getattr(menus, function)(cmd, name)
+    return json.dumps(_menu(entries))
+
+
+def presets():
+    del _lazy[:]
+    return json.dumps(_menu(menus.presets(cmd, "enabled")))
+
+
+def submenu(index):
+    return json.dumps(_menu(_lazy[index]()))
+
+
+def toggle(name):
+    enabled = cmd.get_names("public", enabled_only=1)
+    if enabled if name == "all" else name in enabled:
+        cmd.disable(name)
+    else:
+        cmd.enable(name)
+
+
+def zoom_row(name):
+    cmd.enable(name)
+    cmd.zoom(name, animate=-1)
+
+
+def _visible():
+    return "visible" if cmd.count_atoms("visible") else "all"
+
+
+def zoom():
+    cmd.zoom(_visible(), animate=1.0)
+
+
+def orient():
+    cmd.orient(_visible(), animate=1.0)
+
+
+def quick_select(expression, what, add, take):
+    """Select `expression` in the objects that are switched on, as "sele";
+    added to it with Shift, taken away from it with Ctrl."""
+    have = "sele" in cmd.get_names("selections")
+    target = "(%s) and enabled" % expression
+    if not cmd.count_atoms(target):
+        print(" Select: no %s in the visible objects." % what)
+        return
+    if have and add:
+        target = "sele or (%s)" % target
+    elif have and take:
+        target = "sele and not (%s)" % target
+    cmd.select("sele", target, enable=1, quiet=0)
+
+
+def select_nothing():
+    if "sele" in cmd.get_names("selections"):
+        cmd.select("sele", "none")
+    cmd.deselect()
+
+
+def save(extension):
+    """Write what is switched on to the working directory, named after the
+    first object; app.js hands every new file there to the browser."""
+    names = cmd.get_names("objects", enabled_only=1)
+    path = "%s.%s" % (names[0] if names else "pymolish", extension)
+    if extension == "png":
+        # with a size: without one the browser build writes no file (4.98.2)
+        cmd.png(path, *cmd.get_viewport())
+    else:
+        cmd.save(path, "enabled")

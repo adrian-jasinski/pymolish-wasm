@@ -5,9 +5,10 @@ web browser. The C++ core and the Python `cmd` layer run as WebAssembly in
 [Pyodide](https://pyodide.org); WebGL 2 draws the view. It is a static
 page: no server does any work, and nothing is installed.
 
-This is the first step (plan 40b in pymolish-studio): one view that loads
-a structure, draws it, rotates, zooms and picks atoms, and a command line
-for PyMOL commands. The panels of the desktop window come later (40c).
+The page has the view, a toolbar, the Objects panel and the command line
+with its log, laid out like the desktop window (plan 40c in
+pymolish-studio, first part). The other panels of the desktop window
+(sequence, scenes, movie, builder) are not here yet.
 
 ## Run it
 
@@ -25,7 +26,25 @@ the jsDelivr CDN.
 
 - `?pdb=1abc` fetches that entry from the RCSB; without it the page shows
   1tii, which comes with pymolish.
-- Drop a PDB, mmCIF, SDF or session file on the view to load it.
+- **Open** picks files from your computer (PDB, mmCIF, SDF, sessions); you
+  can also drop them on the view. **PDB ID** and **Get** fetch an entry
+  from the RCSB.
+- **Save** gives the session, a picture or the structure to the browser's
+  downloads. So does every file a command writes to the working directory:
+  `save my.pdb`, `png my.png, 800, 600`.
+- **Residues** (the list) sets what a click in the view selects; **P**,
+  **L**, **S**, **All** select the protein, the ligands, the water or
+  everything in the objects that are shown (Shift adds, Ctrl takes away),
+  **None** selects nothing.
+- **Undo**, **Redo**, **Zoom**, **Orient**, **Rock**, and **Presets** with
+  the ready-made looks of the desktop.
+- **Objects** panel: one row per object and selection. Click a name to
+  hide or show it, double-click to zoom on it, press Delete to delete it.
+  **A S H L C** open the same Action, Show, Hide, Label and Color menus as
+  the desktop (they are `pymol.menu`). The field above filters by name.
+- Everything works from the keyboard: Tab moves between controls, Enter
+  opens a menu, the arrow keys move in it (Right opens a submenu, Left
+  leaves it), Esc closes it.
 - Mouse: left drag rotates, right drag zooms, middle drag moves, the wheel
   moves the clipping planes, a click picks an atom.
 - Type PyMOL commands in the line at the bottom (Up and Down recall them).
@@ -40,7 +59,9 @@ npm test
 
 opens the page in headless Chrome (software WebGL) and checks that it
 starts without errors, draws the structure, rotates on a drag and picks
-an atom on a click. `CHROME` names another Chrome binary.
+an atom on a click; then the rows of the Objects panel, its menus with the
+mouse and with the keyboard alone, the toolbar, saving, Open and Get (this
+one fetches 1crn from the RCSB). `CHROME` names another Chrome binary.
 
 To check the published page, run:
 
@@ -58,14 +79,22 @@ keeps the previous deployment in place. Publish the core release before
 updating the page's wheel version.
 
 In the repository's **Settings > Pages**, the source is **GitHub Actions**.
-Only `index.html`, `app.js`, `LICENSE` and the wheel are published.
+Only `index.html`, `app.js`, `ui.py`, `LICENSE` and the wheel are published.
 
 ## Limits
 
 No threads in the browser: surfaces and ray tracing use one core. Volumes
 and anything PyMOL draws with old fixed-function OpenGL are not drawn (the
 browser console says which call was skipped). No Qt panels, plugins,
-Chat or subprocesses; `fetch` inside PyMOL has no network, use `?pdb=`.
+Chat or subprocesses; `fetch` inside PyMOL has no network, use **Get** or
+`?pdb=`. `png` without a size writes no file with the 4.98.2 wheel: give a
+size (`png my.png, 800, 600`), add `ray=1`, or use Save. Menu rows that
+need a wizard, a dialog of the desktop or a program outside the browser do
+nothing useful here. Groups cannot be folded, rows cannot be dragged, and
+a right click has no menu.
+
+`ui.py` is the page's Python side (what the panel and the menus show);
+`app.js` loads it into Pyodide.
 
 Building the wheel and the core's changes for the browser live in
 pymolish-studio (`setup.py`, `layer0/WebGLStubs.*`, `layer0/ShaderMgr.cpp`,
