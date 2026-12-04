@@ -70,6 +70,7 @@ try {
   const after = await view();
   check(before.some((v, i) => i < 9 && Math.abs(v - after[i]) > 0.01), "a drag rotates");
 
+  await wait(500); // sooner after the drag, the click can count as the second of a double click
   await page.mouse.click(cx, cy);
   await wait(1000);
   check((await log()).match(/You clicked/g)?.length === 1, "a click picks an atom, said once in the log");

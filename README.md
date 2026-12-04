@@ -87,7 +87,7 @@ No threads in the browser: surfaces and ray tracing use one core. Volumes
 and anything PyMOL draws with old fixed-function OpenGL are not drawn (the
 browser console says which call was skipped). No Qt panels, plugins,
 Chat or subprocesses; `fetch` inside PyMOL has no network, use **Get** or
-`?pdb=`. `png` without a size writes no file with the 4.98.2 wheel: give a
+`?pdb=`. `png` without a size writes no file (wheels 4.98.2 and 4.103.0): give a
 size (`png my.png, 800, 600`), add `ray=1`, or use Save. Menu rows that
 need a wizard, a dialog of the desktop or a program outside the browser do
 nothing useful here. Groups cannot be folded, rows cannot be dragged, and

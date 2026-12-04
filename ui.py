@@ -169,7 +169,7 @@ def save(extension):
     names = cmd.get_names("objects", enabled_only=1)
     path = "%s.%s" % (names[0] if names else "pymolish", extension)
     if extension == "png":
-        # with a size: without one the browser build writes no file (4.98.2)
+        # with a size: without one the browser build writes no file (4.98.2, 4.103.0)
         cmd.png(path, *cmd.get_viewport())
     else:
         cmd.save(path, "enabled")
