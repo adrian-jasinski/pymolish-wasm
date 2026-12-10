@@ -1,0 +1,17 @@
+import puppeteer from "puppeteer-core";
+const [out, name, ...lines] = process.argv.slice(2);
+const browser = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const page = await browser.newPage();
+await page.setViewport({ width: 600, height: 520 });
+const logs = [];
+page.on("console", (m) => logs.push(m.text()));
+await page.goto("http://127.0.0.1:8765/?pdb=1crn");
+await page.waitForFunction(() => /Ready in/.test(document.getElementById("log").textContent), { timeout: 180000 });
+await new Promise((r) => setTimeout(r, 1000));
+const n0 = logs.length;
+await page.evaluate((lines) => { for (const l of lines) window.pymolish.cmd.do(l); }, lines);
+await new Promise((r) => setTimeout(r, 2000));
+await page.screenshot({ path: `${out}/one-${name}.png`, clip: { x: 0, y: 0, width: 600, height: 400 } });
+const fb = (await page.$eval("#log", (e) => e.textContent)).split("\n").slice(-4).join(" | ");
+console.log(`== ${name}: ${fb}\n` + [...new Set(logs.slice(n0))].filter((l) => !/^PyMOL>/.test(l)).slice(0, 8).join("\n"));
+await browser.close();
