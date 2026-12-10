@@ -25,7 +25,10 @@ and open <http://localhost:8000/>. Pyodide 314.0.8 and numpy come from
 the jsDelivr CDN.
 
 - `?pdb=1abc` fetches that entry from the RCSB; without it the page shows
-  1tii, which comes with pymolish.
+  1hpv, which comes with pymolish: HIV protease, two chains with an
+  inhibitor between them, so the rows of **Presets > binding** (ligands,
+  ligand sites, protein interface, protein-protein interaction) have
+  something to show.
 - **Open** picks files from your computer (PDB, mmCIF, SDF, sessions); you
   can also drop them on the view. **PDB ID** and **Get** fetch an entry
   from the RCSB.

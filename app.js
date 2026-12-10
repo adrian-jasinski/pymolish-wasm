@@ -366,12 +366,13 @@ line.addEventListener("keydown", (e) => {
   e.preventDefault();
 });
 
-// ?pdb=1abc fetches that entry from the RCSB; without it, a structure shipped with pymolish.
+// ?pdb=1abc fetches that entry from the RCSB; without it, a structure shipped with pymolish:
+// HIV protease, two chains with an inhibitor between them, for the binding presets.
 const id = new URLSearchParams(location.search).get("pdb");
 if (id && /^\w{4}$/.test(id)) {
   await getPDB(id);
 } else {
-  cmd.load("$PYMOL_DATA/demo/1tii.pdb");
+  cmd.load("$PYMOL_DATA/tut/1hpv.pdb");
 }
 
 line.disabled = false;

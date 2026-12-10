@@ -99,44 +99,50 @@ try {
       )
     ).asElement();
 
+  const start = await py("[cmd.count_atoms('organic'), cmd.get_chains('polymer')]");
+  check(
+    start[0] > 0 && start[1].length === 2,
+    `the structure at the start has a ligand and two chains, for the binding presets (${JSON.stringify(start)})`,
+  );
+
   // Objects panel
   await page.evaluate(() => {
     const { cmd } = window.pymolish;
     cmd.show_as("cartoon");
-    cmd.group("grp", "1tii");
+    cmd.group("grp", "1hpv");
     cmd.pseudoatom("extra");
   });
   await settle();
-  check((await names()) === "all sele grp 1tii extra", `rows in panel order (${await names()})`);
+  check((await names()) === "all sele grp 1hpv extra", `rows in panel order (${await names()})`);
   check(
-    (await page.$eval(row("1tii"), (b) => getComputedStyle(b.parentNode).paddingLeft)) !== "0px",
+    (await page.$eval(row("1hpv"), (b) => getComputedStyle(b.parentNode).paddingLeft)) !== "0px",
     "a member of a group is indented",
   );
-  await page.click(row("1tii"));
-  check(!(await shown()).includes("1tii"), "a click on a row hides the object");
-  check(await page.$eval(row("1tii"), (b) => b.parentNode.classList.contains("off")), "and dims the row");
-  await page.click(row("1tii"), { count: 2 });
-  check((await shown()).includes("1tii"), "a double click shows it");
-  await page.type("#filter", "TII");
-  check((await names()) === "grp 1tii", `the filter keeps a match and its group (${await names()})`);
+  await page.click(row("1hpv"));
+  check(!(await shown()).includes("1hpv"), "a click on a row hides the object");
+  check(await page.$eval(row("1hpv"), (b) => b.parentNode.classList.contains("off")), "and dims the row");
+  await page.click(row("1hpv"), { count: 2 });
+  check((await shown()).includes("1hpv"), "a double click shows it");
+  await page.type("#filter", "HPV");
+  check((await names()) === "grp 1hpv", `the filter keeps a match and its group (${await names()})`);
   await page.$eval("#filter", (f) => ((f.value = ""), f.dispatchEvent(new Event("input"))));
 
   // menus, with the mouse and with the keyboard alone
-  await page.click(row("1tii", '[data-menu="1"]'));
+  await page.click(row("1hpv", '[data-menu="1"]'));
   await (await item("lines")).click();
   await settle();
-  check((await py("cmd.count_atoms('1tii and rep lines')")) > 0, "S > lines shows lines");
+  check((await py("cmd.count_atoms('1hpv and rep lines')")) > 0, "S > lines shows lines");
   check((await page.$$(".menu")).length === 0, "the menu closes after a choice");
-  await page.focus(row("1tii", '[data-menu="2"]'));
+  await page.focus(row("1hpv", '[data-menu="2"]'));
   await page.keyboard.press("Enter");
   const first = await focused();
   for (let i = 0; i < 12 && (await focused()) !== "lines"; i++) await page.keyboard.press("ArrowDown");
   check(first === "everything" && (await focused()) === "lines", "Enter opens a menu, the arrow keys move in it");
   await page.keyboard.press("Enter");
   await settle();
-  check((await py("cmd.count_atoms('1tii and rep lines')")) === 0, "H > lines by keyboard hides them");
+  check((await py("cmd.count_atoms('1hpv and rep lines')")) === 0, "H > lines by keyboard hides them");
   check((await focused()) === "H", "and the keyboard is back on the button");
-  await page.click(row("1tii", '[data-menu="0"]'));
+  await page.click(row("1hpv", '[data-menu="0"]'));
   await page.hover(".menu:popover-open > button[aria-haspopup]");
   check((await page.$$(".menu .menu:popover-open > button")).length > 0, "a submenu opens under the pointer");
   await page.keyboard.press("Escape");
@@ -147,10 +153,10 @@ try {
   await page.click(row("extra", '[data-menu="0"]'));
   await (await item("rename object")).click();
   await settle();
-  check((await names()) === "all sele grp 1tii renamed", `rename asks for the name (${await names()})`);
+  check((await names()) === "all sele grp 1hpv renamed", `rename asks for the name (${await names()})`);
   await page.focus(row("renamed"));
   await page.keyboard.press("Delete");
-  check((await names()) === "all sele grp 1tii", "the Delete key deletes the row");
+  check((await names()) === "all sele grp 1hpv", "the Delete key deletes the row");
 
   // toolbar
   check(
@@ -219,7 +225,7 @@ try {
   await wait(1000);
   const saved = await page.evaluate(() => window.saved.join(", "));
   check(
-    saved === "1tii.pse true, 1tii.png true, 1tii.cif true, typed.pdb true",
+    saved === "1hpv.pse true, 1hpv.png true, 1hpv.cif true, typed.pdb true",
     `Save and the save command hand files to the browser (${saved})`,
   );
 
