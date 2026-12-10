@@ -76,7 +76,9 @@
     background: var(--accent); color: #fff; outline: 0; }
   .menu button[aria-haspopup]::after { content: "▸"; float: right; margin-right: -18px; color: inherit; }
   .menu .swatch::before { content: ""; display: inline-block; width: 11px; height: 11px;
-    margin-right: 8px; background: var(--swatch); }
+    margin-right: 8px; background: var(--swatch); box-shadow: 0 0 0 1px #80808080; }
+  .menu .strip::before { width: 140px; height: 16px; vertical-align: middle; } /* ten colors */
+  .menu button[aria-checked="true"]::after { content: "✓"; float: right; margin-right: -18px; }
   .menu .title { padding: 4px 12px 4px 8px; color: var(--dim); font-size: 12px; }
   .menu hr { margin: 5px 4px; border: 0; border-top: 1px solid #80808059; }
 
@@ -115,6 +117,8 @@
   <button data-do="orient" data-icon="compass" aria-label="Orient" title="Orient: turn what is shown to its long axis"></button>
   <button data-do="rock" data-icon="rotate-3d" aria-label="Rock" title="Rock the view, or stop"></button>
   <button data-do="presets" data-icon="sliders-horizontal" aria-haspopup="menu" title="A preset for what is shown, a look for the scene">Presets</button>
+  <button data-do="palette" data-icon="palette" aria-haspopup="menu" aria-label="Palette" title="Palette: colors of objects and chains"></button>
+  <button data-do="background" data-icon="paint-roller" aria-haspopup="menu" aria-label="Background" title="Background color"></button>
 </header>
 <canvas id="view" aria-label="3D view: drag to rotate, wheel to zoom"></canvas>
 <aside id="panel" aria-labelledby="panel-title">

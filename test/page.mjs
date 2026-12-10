@@ -160,7 +160,7 @@ try {
 
   // toolbar
   check(
-    await page.$$eval("#bar [data-icon]", (all) => all.length === 9 && all.every((e) => e.firstElementChild?.matches("svg"))),
+    await page.$$eval("#bar [data-icon]", (all) => all.length === 11 && all.every((e) => e.firstElementChild?.matches("svg"))),
     "the toolbar buttons have their icons",
   );
   await page.click('[data-select="polymer.protein"]');
@@ -194,6 +194,39 @@ try {
   await (await item("forest")).click();
   await settle();
   check((await py("cmd.get_setting_int('bg_gradient')")) === 1, "Presets > theme > forest sets its background");
+  // Palette and Background: the row in use is checked when the menu opens again
+  const checked = async (button) => {
+    await page.click(`[data-do="${button}"]`);
+    const text = await page.$$eval('.menu [aria-checked="true"]', (l) => l.map((b) => b.textContent).join());
+    await page.keyboard.press("Escape");
+    return text;
+  };
+  const carbon = "cmd.get_color_tuple(cmd.get_object_color_index('1hpv'))";
+  const green = await py(carbon);
+  check((await checked("palette")) === "PyMOL default", "Palette marks the PyMOL order at the start");
+  await page.click('[data-do="palette"]');
+  await (await item("Vivid (dark background)")).click();
+  await settle();
+  const vivid = (await py(carbon)).map((v) => Math.round(255 * v));
+  check(
+    String(vivid) === "0,230,118" && String(green) !== String(await py(carbon)),
+    `Palette > Vivid recolors the object with its first color (${vivid})`,
+  );
+  check((await checked("palette")) === "Vivid (dark background)", "and is the checked row");
+  await page.click('[data-do="background"]');
+  await (await item("Sky")).click();
+  await settle();
+  const sky = await covered();
+  check(
+    (await py("[cmd.get_setting_int('bg_gradient'), cmd.get('bg_rgb_bottom')]")).join() === "1,0xffffff" && sky > 0.95,
+    `Background > Sky draws its gradient (${(100 * sky).toFixed(0)} % of the view is light)`,
+  );
+  check((await checked("background")) === "Sky", "and is the checked row");
+  await page.click('[data-do="background"]');
+  await (await item("Black")).click();
+  await settle();
+  check((await py("cmd.get_setting_int('bg_gradient')")) === 0 && (await covered()) < 0.9, "Background > Black is plain black again");
+
   await page.click('[data-do="rock"]');
   await settle();
   check((await page.$eval('[data-do="rock"]', (b) => b.ariaPressed)) === "true", "Rock is lit while the view rocks");

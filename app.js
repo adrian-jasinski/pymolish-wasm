@@ -178,8 +178,12 @@ function showMenu(rows, anchor, parent) {
     item.setAttribute("role", "menuitem");
     item.textContent = row.text;
     if (row.color) {
-      item.className = "swatch";
+      item.className = row.strip ? "swatch strip" : "swatch";
       item.style.setProperty("--swatch", row.color);
+    }
+    if (row.checked !== undefined) {
+      item.setAttribute("role", "menuitemradio");
+      item.ariaChecked = row.checked;
     }
     const hasSub = row.sub !== undefined;
     if (hasSub) item.setAttribute("aria-haspopup", "menu");
@@ -254,6 +258,8 @@ const actions = {
   orient: () => ui.orient(),
   rock: () => cmd.rock(),
   presets: (button) => pyMenu(ui.presets(), button),
+  palette: (button) => pyMenu(ui.palettes(), button),
+  background: (button) => pyMenu(ui.backgrounds(), button),
 };
 $("bar").addEventListener("click", (e) => {
   const button = e.target.closest("button");

@@ -10,6 +10,8 @@ import re
 
 from pymol import _cmd
 from pymol import menu as menus
+from pymol import palettes as _palettes
+from pymol import util
 
 cmd = None  # set by app.js
 
@@ -34,6 +36,28 @@ MENUS = {
     "object:ramp": ("ramp_action", None, None, None, "ramp_color"),
     "object:": ("simple_action", None, None, None, None),
 }
+
+# The Background menu: (name, top, bottom) as hex, bottom None for a plain
+# color; None is a separator.
+# ponytail: a copy of BACKGROUNDS in pmg_qt/action_toolbar.py, which imports
+# Qt too. Import it once a wheel has it in a module without Qt.
+BACKGROUNDS = (
+    ("Black", "000000", None),
+    ("Charcoal", "1E1E1E", None),
+    ("Gray", "808080", None),
+    ("Light gray", "CCCCCC", None),
+    ("White", "FFFFFF", None),
+    None,
+    ("Night blue", "0B1D33", None),
+    ("Slate", "2F3E55", None),
+    None,
+    ("PyMOL blue", "00004D", "333380"),
+    ("Night", "000000", "1B2A49"),
+    ("Graphite", "3A3A3A", "101010"),
+    ("Steel", "5A6B7D", "1E2630"),
+    ("Studio", "FFFFFF", "C8CDD4"),
+    ("Sky", "DCEBFA", "FFFFFF"),
+)
 
 _lazy = []  # submenus that are functions, filled when opened
 
@@ -120,6 +144,60 @@ def icon(name):
 def presets():
     del _lazy[:]
     return json.dumps(_menu(menus.presets(cmd, "enabled")))
+
+
+def _hex(color):
+    return "%02x%02x%02x" % tuple(round(255 * v) for v in cmd.get_color_tuple(color))
+
+
+def palettes():
+    """The Palette menu: the colors that objects and chains get, in order.
+    A row draws the first ten; the palette in use is checked."""
+    rows = [("default", "PyMOL default", [_hex(c) for c in util._color_cycle[:10]])]
+    for name, (background, colors) in _palettes.PALETTES.items():
+        rows.append((name, "%s (%s background)" % (name.capitalize(), background), colors[:10]))
+    out = [{"text": "Palette: colors of objects and chains", "title": True}]
+    for name, label, colors in rows:
+        stops = ", ".join("#%s %d%% %d%%" % (c, 10 * i, 10 * i + 10) for i, c in enumerate(colors))
+        out.append(
+            {
+                "text": label,
+                "color": "linear-gradient(90deg, %s)" % stops,
+                "strip": True,
+                "checked": name == _palettes.active,
+                "run": "palette %s, recolor=1, quiet=0" % name,
+            }
+        )
+    return json.dumps(out)
+
+
+def backgrounds():
+    """The Background menu: plain colors, then gradients from top to
+    bottom; the one in use is checked."""
+    if cmd.get_setting_boolean("bg_gradient"):
+        now = (_hex(cmd.get("bg_rgb_top")), _hex(cmd.get("bg_rgb_bottom")))
+    else:
+        now = (_hex(cmd.get("bg_rgb")), None)
+    out = [{"text": "Background:", "title": True}]
+    for row in BACKGROUNDS:
+        if row is None:
+            out.append(None)
+            continue
+        name, top, bottom = row
+        # bg_rgb also with a gradient: fog and the outline color follow it
+        # and only the last line is said in the log
+        run = "set bg_rgb, 0x%s, quiet=1\n" % top
+        if bottom:
+            run += "set bg_rgb_top, 0x%s, quiet=1\nset bg_rgb_bottom, 0x%s, quiet=1\n" % (top, bottom)
+        out.append(
+            {
+                "text": name,
+                "color": "linear-gradient(#%s, #%s)" % (top, bottom or top),
+                "checked": now == (top.lower(), bottom and bottom.lower()),
+                "run": run + "set bg_gradient, %d" % bool(bottom),
+            }
+        )
+    return json.dumps(out)
 
 
 def submenu(index):

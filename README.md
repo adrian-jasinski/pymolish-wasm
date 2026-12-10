@@ -42,9 +42,15 @@ the jsDelivr CDN.
 - **Undo**, **Redo**, **Zoom**, **Orient**, **Rock**, and **Presets** with
   the ready-made looks of the desktop, as the wheel has them (4.106.0:
   wired cylinders, contour cartoon, the themes graphite and forest).
+- **Palette** (the painter's palette) sets the colors that objects and
+  chains get, and recolors what is loaded: the PyMOL order or one of the
+  eleven palettes of the desktop, each row with its first ten colors.
+  **Background** (the paint roller) sets a plain color or a gradient. The
+  row in use has a check mark. Both are forgotten when the page is loaded
+  again.
 - The toolbar has the desktop's line icons. Open, None, Undo, Redo, Zoom,
-  Orient and Rock show only the icon; the name is the tooltip. Rock's icon
-  is blue while the view rocks.
+  Orient, Rock, Palette and Background show only the icon; the name is
+  the tooltip. Rock's icon is blue while the view rocks.
 - **Objects** panel: one row per object and selection. Click a name to
   hide or show it, double-click to zoom on it, press Delete to delete it.
   **A S H L C** open the same Action, Show, Hide, Label and Color menus as
