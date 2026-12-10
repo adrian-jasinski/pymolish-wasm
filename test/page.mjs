@@ -153,6 +153,10 @@ try {
   check((await names()) === "all sele grp 1tii", "the Delete key deletes the row");
 
   // toolbar
+  check(
+    await page.$$eval("#bar [data-icon]", (all) => all.length === 9 && all.every((e) => e.firstElementChild?.matches("svg"))),
+    "the toolbar buttons have their icons",
+  );
   await page.click('[data-select="polymer.protein"]');
   check(
     (await py("cmd.count_atoms('sele')")) === (await py("cmd.count_atoms('polymer.protein')")),
@@ -173,6 +177,21 @@ try {
   await page.click('[data-do="undo"]');
   await settle();
   check((await py(atoms)) === plain, "Undo takes it back");
+  // rows of 4.105.0
+  await page.click('[data-do="presets"]');
+  await (await item("cartoon")).hover();
+  await (await item("wired cylinders")).click();
+  await settle();
+  check((await py("cmd.count_atoms('rep cartoon')")) > 0 && !/Error/.test(await log()), "Presets > cartoon > wired cylinders runs");
+  await page.click('[data-do="presets"]');
+  await (await item("theme (colors and background)")).hover();
+  await (await item("forest")).click();
+  await settle();
+  check((await py("cmd.get_setting_int('bg_gradient')")) === 1, "Presets > theme > forest sets its background");
+  await page.click('[data-do="rock"]');
+  await settle();
+  check((await page.$eval('[data-do="rock"]', (b) => b.ariaPressed)) === "true", "Rock is lit while the view rocks");
+  await page.click('[data-do="rock"]');
 
   await page.click('[data-do="zoom"]');
   await wait(2000);

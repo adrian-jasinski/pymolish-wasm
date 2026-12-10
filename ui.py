@@ -5,6 +5,7 @@ action_toolbar.py in pymolish-studio); the menus are pymol.menu itself.
 """
 
 import json
+import os
 import re
 
 from pymol import _cmd
@@ -108,6 +109,14 @@ def menu(name, kind, button):
     return json.dumps(_menu(entries))
 
 
+def icon(name):
+    """A line icon of the desktop's toolbar as SVG text: the Lucide files
+    of the wheel (pmg_qt/icons.py draws the same ones)."""
+    path = os.path.expandvars("$PYMOL_DATA/pmg_qt/icons/lucide/%s.svg" % name)
+    with open(path) as handle:
+        return handle.read()
+
+
 def presets():
     del _lazy[:]
     return json.dumps(_menu(menus.presets(cmd, "enabled")))
@@ -169,7 +178,7 @@ def save(extension):
     names = cmd.get_names("objects", enabled_only=1)
     path = "%s.%s" % (names[0] if names else "pymolish", extension)
     if extension == "png":
-        # with a size: without one the browser build writes no file (4.98.2, 4.103.0)
+        # with a size: without one the browser build writes no file (4.98.2 to 4.106.0)
         cmd.png(path, *cmd.get_viewport())
     else:
         cmd.save(path, "enabled")

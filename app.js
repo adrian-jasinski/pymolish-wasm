@@ -1,6 +1,6 @@
 // pymolish in the browser: Pyodide runs the pymolish wheel, WebGL 2 draws its view.
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
-const WHEEL = "wheels/pymolish-4.103.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl";
+const WHEEL = "wheels/pymolish-4.106.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("view");
@@ -77,6 +77,7 @@ function frame() {
     refresh();
     downloads();
     $("selecting").value = cmd.get_setting_int("mouse_selection_mode");
+    rock.ariaPressed = !!cmd.get_setting_int("rock");
   }
   requestAnimationFrame(frame);
 }
@@ -237,7 +238,9 @@ function showMenu(rows, anchor, parent) {
 }
 const pyMenu = (json, anchor) => json && showMenu(JSON.parse(json), anchor);
 
-// Toolbar.
+// Toolbar. Its icons are the desktop's, from the wheel; they take the color of the text.
+for (const el of document.querySelectorAll("[data-icon]")) el.insertAdjacentHTML("afterbegin", ui.icon(el.dataset.icon));
+const rock = document.querySelector('[data-do="rock"]');
 const SAVE = ["Session (.pse)", "Picture (.png)", "Structure (.cif)", "Structure (.pdb)"].map(
   (text) => ({ text, run: () => ui.save(text.match(/\.(\w+)/)[1]) }),
 );

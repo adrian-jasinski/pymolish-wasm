@@ -26,7 +26,12 @@
   #bar hr { align-self: stretch; margin: 2px 4px; border: 0; border-left: 1px solid var(--line); }
   #bar select { color: var(--link); font-weight: 600; }
   #bar option { color: var(--fg); background: var(--window); }
-  .chip { border-color: var(--line); font-weight: 600; min-width: 2em; }
+  .chip { border-color: var(--line); font-weight: 600; min-width: 2em; justify-content: center; }
+  /* the line icons of the desktop, at its size, their place kept while the wheel loads;
+     blue under the pointer and while on */
+  #bar button, #bar label { display: inline-flex; align-items: center; gap: 4px; }
+  #bar svg, #bar [data-icon]:not(:has(svg))::before { content: ""; width: 20px; height: 20px; flex: none; }
+  #bar button:hover svg, #bar [aria-pressed="true"] svg { color: var(--link); }
   [aria-haspopup]::after { content: " ▾"; color: var(--dim); }
 
   #view { min-width: 0; min-height: 0; width: 100%; height: 100%; display: block;
@@ -84,7 +89,7 @@
 </head>
 <body>
 <header id="bar" role="toolbar" aria-label="Actions">
-  <button data-do="open" title="Open files from this computer">Open</button>
+  <button data-do="open" data-icon="folder-open" aria-label="Open" title="Open files from this computer"></button>
   <input id="files" type="file" multiple hidden>
   <form id="get" title="Get an entry from the Protein Data Bank">
     <input id="pdbid" size="6" maxlength="4" pattern="\w{4}" required placeholder="PDB ID" aria-label="PDB ID">
@@ -92,23 +97,24 @@
   </form>
   <button data-do="save" aria-haspopup="menu" title="Save to the browser's downloads">Save</button>
   <hr>
-  <select id="selecting" title="What a click in the view selects" aria-label="What a click selects">
+  <label data-icon="mouse-pointer-click" title="What a click in the view selects">
+  <select id="selecting" aria-label="What a click selects">
     <option value="0">Atoms<option value="1">Residues<option value="2">Chains<option value="3">Segments
     <option value="4">Objects<option value="5">Molecules<option value="6">C-alphas
-  </select>
+  </select></label>
   <button class="chip" data-select="polymer.protein" data-what="protein" title="Select the protein (Shift adds, Ctrl takes away)">P</button>
   <button class="chip" data-select="organic" data-what="ligands" title="Select the ligands (Shift adds, Ctrl takes away)">L</button>
   <button class="chip" data-select="solvent" data-what="water" title="Select the water (Shift adds, Ctrl takes away)">S</button>
   <button class="chip" data-select="all" data-what="atoms" title="Select everything (Shift adds, Ctrl takes away)">All</button>
-  <button class="chip" data-do="none" title="Select nothing">None</button>
+  <button class="chip" data-do="none" data-icon="ban" aria-label="None" title="Select nothing"></button>
   <hr>
-  <button data-do="undo" title="Take back a row of the Presets menu">Undo</button>
-  <button data-do="redo">Redo</button>
+  <button data-do="undo" data-icon="undo-2" aria-label="Undo" title="Undo: take back a row of the Presets menu"></button>
+  <button data-do="redo" data-icon="redo-2" aria-label="Redo" title="Redo"></button>
   <hr>
-  <button data-do="zoom" title="Fit the view to what is shown">Zoom</button>
-  <button data-do="orient" title="Turn what is shown to its long axis">Orient</button>
-  <button data-do="rock" title="Rock the view, or stop">Rock</button>
-  <button data-do="presets" aria-haspopup="menu" title="Ready-made looks">Presets</button>
+  <button data-do="zoom" data-icon="zoom-in" aria-label="Zoom" title="Zoom: fit the view to what is shown"></button>
+  <button data-do="orient" data-icon="compass" aria-label="Orient" title="Orient: turn what is shown to its long axis"></button>
+  <button data-do="rock" data-icon="rotate-3d" aria-label="Rock" title="Rock the view, or stop"></button>
+  <button data-do="presets" data-icon="sliders-horizontal" aria-haspopup="menu" title="A preset for what is shown, a look for the scene">Presets</button>
 </header>
 <canvas id="view" aria-label="3D view: drag to rotate, wheel to zoom"></canvas>
 <aside id="panel" aria-labelledby="panel-title">

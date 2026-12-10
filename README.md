@@ -37,7 +37,11 @@ the jsDelivr CDN.
   everything in the objects that are shown (Shift adds, Ctrl takes away),
   **None** selects nothing.
 - **Undo**, **Redo**, **Zoom**, **Orient**, **Rock**, and **Presets** with
-  the ready-made looks of the desktop.
+  the ready-made looks of the desktop, as the wheel has them (4.106.0:
+  wired cylinders, contour cartoon, the themes graphite and forest).
+- The toolbar has the desktop's line icons. Open, None, Undo, Redo, Zoom,
+  Orient and Rock show only the icon; the name is the tooltip. Rock's icon
+  is blue while the view rocks.
 - **Objects** panel: one row per object and selection. Click a name to
   hide or show it, double-click to zoom on it, press Delete to delete it.
   **A S H L C** open the same Action, Show, Hide, Label and Color menus as
@@ -87,14 +91,15 @@ No threads in the browser: surfaces and ray tracing use one core. Volumes
 and anything PyMOL draws with old fixed-function OpenGL are not drawn (the
 browser console says which call was skipped). No Qt panels, plugins,
 Chat or subprocesses; `fetch` inside PyMOL has no network, use **Get** or
-`?pdb=`. `png` without a size writes no file (wheels 4.98.2 and 4.103.0): give a
+`?pdb=`. `png` without a size writes no file (wheels 4.98.2 to 4.106.0): give a
 size (`png my.png, 800, 600`), add `ray=1`, or use Save. Menu rows that
 need a wizard, a dialog of the desktop or a program outside the browser do
 nothing useful here. Groups cannot be folded, rows cannot be dragged, and
 a right click has no menu.
 
 `ui.py` is the page's Python side (what the panel and the menus show);
-`app.js` loads it into Pyodide.
+`app.js` loads it into Pyodide. The toolbar's icons are Lucide drawings
+(ISC license) that come inside the wheel.
 
 Building the wheel and the core's changes for the browser live in
 pymolish-studio (`setup.py`, `layer0/WebGLStubs.*`, `layer0/ShaderMgr.cpp`,
