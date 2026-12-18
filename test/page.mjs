@@ -213,6 +213,17 @@ try {
     `Palette > Vivid recolors the object with its first color (${vivid})`,
   );
   check((await checked("palette")) === "Vivid (dark background)", "and is the checked row");
+  // the row of 4.108.0: one color of a palette, which need not be the active one
+  await page.click(row("1hpv", '[data-menu="4"]'));
+  await (await item("palettes")).hover();
+  await (await item("deep")).hover();
+  await (await item("03")).click();
+  await settle();
+  check(
+    (await py("cmd.count_atoms('1hpv and color 0x2e7d32')")) === (await py("cmd.count_atoms('1hpv')")),
+    "C > palettes > deep > 03 gives all atoms that color",
+  );
+  check((await checked("palette")) === "Vivid (dark background)", "and the active palette stays");
   await page.click('[data-do="background"]');
   await (await item("Sky")).click();
   await settle();

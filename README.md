@@ -40,7 +40,7 @@ the jsDelivr CDN.
   everything in the objects that are shown (Shift adds, Ctrl takes away),
   **None** selects nothing.
 - **Undo**, **Redo**, **Zoom**, **Orient**, **Rock**, and **Presets** with
-  the ready-made looks of the desktop, as the wheel has them (4.106.0:
+  the ready-made looks of the desktop, as the wheel has them (4.108.0:
   wired cylinders, contour cartoon, the themes graphite and forest).
 - **Palette** (the painter's palette) sets the colors that objects and
   chains get, and recolors what is loaded: the PyMOL order or one of the
@@ -54,7 +54,9 @@ the jsDelivr CDN.
 - **Objects** panel: one row per object and selection. Click a name to
   hide or show it, double-click to zoom on it, press Delete to delete it.
   **A S H L C** open the same Action, Show, Hide, Label and Color menus as
-  the desktop (they are `pymol.menu`). The field above filters by name.
+  the desktop (they are `pymol.menu`). The last row of the Color menu,
+  **palettes**, gives one color of any palette: pick the palette, then
+  the color by its place (01, 02, ...). The field above filters by name.
 - Everything works from the keyboard: Tab moves between controls, Enter
   opens a menu, the arrow keys move in it (Right opens a submenu, Left
   leaves it), Esc closes it.
@@ -100,7 +102,7 @@ No threads in the browser: surfaces and ray tracing use one core. Volumes
 and anything PyMOL draws with old fixed-function OpenGL are not drawn (the
 browser console says which call was skipped). No Qt panels, plugins,
 Chat or subprocesses; `fetch` inside PyMOL has no network, use **Get** or
-`?pdb=`. `png` without a size writes no file (wheels 4.98.2 to 4.106.0): give a
+`?pdb=`. `png` without a size writes no file (wheels 4.98.2 to 4.108.0): give a
 size (`png my.png, 800, 600`), add `ray=1`, or use Save. Menu rows that
 need a wizard, a dialog of the desktop or a program outside the browser do
 nothing useful here. Groups cannot be folded, rows cannot be dragged, and
